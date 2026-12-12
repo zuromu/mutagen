@@ -138,6 +138,8 @@ class MusepackInfo(StreamInfo):
             except (EOFError, ValueError):
                 raise MusepackHeaderError("Invalid packet size.")
             data_size = frame_size - key_size - slen
+            if data_size < 0:
+                raise MusepackHeaderError("Invalid packet size.")
             # packets can be at maximum data_size big and are padded with zeros
 
             if frame_type == b"SH":

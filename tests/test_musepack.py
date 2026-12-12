@@ -79,6 +79,24 @@ class TMusepack(TestCase):
             MusepackInfo,
             BytesIO(b"MPCK" + b"\x00" * 100))
 
+    def test_sv8_invalid_packet_size(self):
+        # A frame size smaller than the frame key and size field made the
+        # parser seek backwards and loop forever.
+        # https://github.com/quodlibet/mutagen/issues/787
+        data = b"MPCKT\xb1\x00TextHrame"
+
+        class LimitedBytesIO(BytesIO):
+            reads = 0
+
+            def read(self, size=-1):
+                self.reads += 1
+                if self.reads > 64:
+                    raise AssertionError("parser does not make progress")
+                return super().read(size)
+
+        self.failUnlessRaises(
+            MusepackHeaderError, MusepackInfo, LimitedBytesIO(data))
+
     def test_pprint(self):
         self.sv8.pprint()
         self.sv7.pprint()
