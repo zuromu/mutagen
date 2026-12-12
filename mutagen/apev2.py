@@ -202,6 +202,11 @@ class _APEv2Data(object):
         else:
             raise APENoHeaderError("No APE tag found")
 
+        # A broken size field can put the tag data before the start of the
+        # file; seeking there raises ValueError instead of a mutagen error.
+        if self.data < 0 or self.header < 0:
+            raise error("Invalid tag size")
+
         # exclude the footer from size
         if self.footer is not None:
             self.size -= 32

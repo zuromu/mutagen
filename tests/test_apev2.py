@@ -1,4 +1,6 @@
 
+import base64
+import io
 import os
 
 from tests import TestCase, DATA_DIR, get_temp_copy, get_temp_empty
@@ -35,6 +37,16 @@ class TAPEInvalidItemCount(TestCase):
         x = mutagen.apev2.APEv2(
             os.path.join(DATA_DIR, "145-invalid-item-count.apev2"))
         self.failUnlessEqual(len(x.keys()), 17)
+
+
+class TAPEInvalidSize(TestCase):
+    # https://github.com/quodlibet/mutagen/issues/786
+
+    def test_load(self):
+        data = base64.b64decode(
+            "QVBFVEFHRVhnZW5lcmF0b3IgZGlkbid0IHlpZWxk")
+        self.assertRaises(
+            APEv2Error, mutagen.apev2.APEv2, io.BytesIO(data))
 
 
 class TAPEWriter(TestCase):
